@@ -1,0 +1,46 @@
+{
+	"name": "secret-santa",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "wrangler types --check && vite build",
+		"preview": "wrangler pages dev .svelte-kit/cloudflare --port 4173",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "wrangler types --check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test:unit": "vitest",
+		"test": "npm run test:unit -- --run",
+		"gen": "wrangler types",
+		"check:ts7": "node node_modules/tsgo/bin/tsc -p tsconfig.ts7.json",
+		"lint": "oxlint",
+		"format": "oxfmt",
+		"format:check": "oxfmt --check"
+	},
+	"dependencies": {
+		"effect": "4",
+		"surrealdb": "^2.2.2"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-cloudflare": "^8.0.2",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@tailwindcss/vite": "^4.3.5",
+		"oxfmt": "^0.81.0",
+		"oxlint": "^1.96.0",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"tailwindcss": "^4.3.5",
+		"temporal-polyfill": "^1.0.9",
+		"tsgo": "npm:typescript@7.0.2",
+		"typescript": "6",
+		"vite": "^8.3.8",
+		"vitest": "^5.1.0",
+		"wrangler": "^4.162.0"
+	}
+}
