@@ -38,7 +38,7 @@ export const connect = (config: AppConfigShape): Effect.Effect<Surreal, DbError>
 				? (await import(/* @vite-ignore */ ['@surrealdb', 'node'].join('/'))).createNodeEngines()
 				: createRemoteEngines();
 			const client = new Surreal({ engines });
-			const authentication = config.surrealToken
+			const credentials = config.surrealToken
 				? config.surrealToken
 				: config.surrealUser && config.surrealPass
 					? {
@@ -48,6 +48,14 @@ export const connect = (config: AppConfigShape): Effect.Effect<Surreal, DbError>
 							password: config.surrealPass
 						}
 					: undefined;
+			// A Worker isolate sleeps between requests, so the SDK's background
+			// renewal timer can't be relied on. Resolving per request lets the SDK
+			// reuse the session token until shortly before it expires, sign in
+			// again after that, and retry once if SurrealDB still rejects it.
+			const authentication =
+				credentials && !embedded
+					? { resolve: () => credentials, when: 'request' as const, cache: 'until-expiry' as const }
+					: credentials;
 			await client.connect(config.surrealUrl, {
 				namespace: config.surrealNamespace,
 				database: config.surrealDatabase,
