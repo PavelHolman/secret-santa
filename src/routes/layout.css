@@ -1,1 +1,67 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/manrope';
+
+@theme {
+	--font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+	--font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+
+	--color-wine-950: #1a0609;
+	--color-wine-900: #2a0d12;
+	--color-wine-800: #3f1219;
+	--color-wine-700: #5c1a24;
+	--color-wine-600: #7d2230;
+	--color-gold-200: #f6e2b0;
+	--color-gold-300: #f0cf7a;
+	--color-gold-400: #e8b54a;
+	--color-gold-500: #c9922b;
+	--color-gold-700: #7a5414;
+	--color-cream: #fbf3e4;
+	--color-pine-700: #1f4d3a;
+	--color-pine-500: #2f7a5a;
+
+	--color-background: var(--color-wine-900);
+	--color-foreground: var(--color-cream);
+	--color-card: color-mix(in oklab, var(--color-wine-800) 85%, transparent);
+	--color-card-foreground: var(--color-cream);
+	--color-muted: var(--color-wine-800);
+	--color-muted-foreground: color-mix(in oklab, var(--color-cream) 65%, transparent);
+	--color-primary: var(--color-gold-400);
+	--color-primary-foreground: var(--color-wine-950);
+	--color-secondary: var(--color-wine-700);
+	--color-secondary-foreground: var(--color-cream);
+	--color-destructive: #e2574c;
+	--color-border: color-mix(in oklab, var(--color-gold-300) 18%, transparent);
+	--color-input: color-mix(in oklab, var(--color-gold-300) 25%, transparent);
+	--color-ring: var(--color-gold-300);
+
+	--radius: 0.9rem;
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+	html {
+		color-scheme: dark;
+	}
+	body {
+		@apply bg-background text-foreground font-sans antialiased;
+		min-height: 100dvh;
+		background:
+			radial-gradient(1200px 700px at 50% -10%, #6b1d2a 0%, transparent 60%),
+			radial-gradient(900px 600px at 100% 110%, #173b2d 0%, transparent 55%),
+			var(--color-wine-900);
+		background-attachment: fixed;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-ring;
+	}
+}
+
+@utility text-gold-gradient {
+	background: linear-gradient(180deg, #fff3cf 0%, #f0cf7a 40%, #c9922b 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}

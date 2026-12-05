@@ -23,8 +23,15 @@
 		"format:check": "oxfmt --check"
 	},
 	"dependencies": {
+		"@fontsource-variable/fraunces": "^5.3.0",
+		"@fontsource-variable/manrope": "^5.3.0",
+		"@lucide/svelte": "^1.88.0",
+		"bits-ui": "^2.23.0",
+		"clsx": "^2.1.1",
 		"effect": "4",
-		"surrealdb": "^2.2.2"
+		"surrealdb": "^2.2.2",
+		"tailwind-merge": "^3.7.3",
+		"tailwind-variants": "^4.1.0"
 	},
 	"devDependencies": {
 		"@surrealdb/node": "^3.2.0",
