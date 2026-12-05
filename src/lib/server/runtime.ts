@@ -6,31 +6,57 @@ import { configFromEnv, type AppConfigShape } from './config';
 import { makeSecrets, Secrets, type SecretsShape } from './crypto';
 import { connect, Db, dbFromClient } from './db';
 
-interface Services {
+interface Keys {
 	readonly config: AppConfigShape;
 	readonly secrets: SecretsShape;
-	readonly client: Surreal;
 }
 
-// One connection and key set per Worker isolate, reused across requests.
-let services: Promise<Services> | undefined;
+// Config and keys live for the whole Worker isolate.
+let keys: Promise<Keys> | undefined;
 
-const loadServices = (): Promise<Services> =>
-	(services ??= Effect.runPromise(
+const loadKeys = (): Promise<Keys> =>
+	(keys ??= Effect.runPromise(
 		Effect.gen(function* () {
 			const config = yield* configFromEnv({ ...env });
 			const secrets = yield* makeSecrets(config.secretKey);
-			const client = yield* connect(config);
-			return { config, secrets, client };
+			return { config, secrets };
 		})
 	).catch((cause) => {
-		console.error('Could not start services:', cause);
-		services = undefined;
+		console.error('Could not load config:', cause);
+		keys = undefined;
 		throw cause;
 	}));
 
-export const getConfig = async () => (await loadServices()).config;
-export const getSecrets = async () => (await loadServices()).secrets;
+/**
+ * The database session token expires (SurrealDB signs users in for a limited
+ * time), so the client is renewed well before that and whenever SurrealDB
+ * answers "unauthenticated".
+ */
+const CLIENT_MAX_AGE_MS = 10 * 60 * 1000;
+let client: { promise: Promise<Surreal>; createdAt: number } | undefined;
+
+const getClient = async (): Promise<Surreal> => {
+	if (!client || Date.now() - client.createdAt > CLIENT_MAX_AGE_MS) {
+		const { config } = await loadKeys();
+		const promise = Effect.runPromise(connect(config)).catch((cause) => {
+			console.error('Could not connect to SurrealDB:', cause);
+			client = undefined;
+			throw cause;
+		});
+		client = { promise, createdAt: Date.now() };
+	}
+	return client.promise;
+};
+
+const dropClient = () => {
+	client = undefined;
+};
+
+const isAuthFailure = (failure: { _tag: string; cause?: unknown }) =>
+	failure._tag === 'DbError' && /unauthenticated|expired|token/i.test(String(failure.cause));
+
+export const getConfig = async () => (await loadKeys()).config;
+export const getSecrets = async () => (await loadKeys()).secrets;
 
 const messages: Record<string, [number, string]> = {
 	NotFound: [404, 'Tenhle odkaz neznáme. Zkontroluj, že jsi ho zkopíroval celý.'],
@@ -44,15 +70,29 @@ const messages: Record<string, [number, string]> = {
 export async function run<A, E extends { _tag: string }>(
 	effect: Effect.Effect<A, E, Db | Secrets>
 ): Promise<A> {
-	const { secrets, client } = await loadServices();
-	const exit = await Effect.runPromiseExit(
-		effect.pipe(
-			Effect.provideService(Db, dbFromClient(client)),
-			Effect.provideService(Secrets, secrets)
-		)
-	);
+	const { secrets } = await loadKeys();
+	const attempt = async (): Promise<Exit.Exit<A, E>> =>
+		Effect.runPromiseExit(
+			effect.pipe(
+				Effect.provideService(Db, dbFromClient(await getClient())),
+				Effect.provideService(Secrets, secrets)
+			)
+		);
+
+	const failureOf = (e: Exit.Exit<A, E>): Option.Option<E> =>
+		Exit.isFailure(e) ? Cause.findErrorOption(e.cause) : Option.none();
+
+	let exit = await attempt();
+	let failure = failureOf(exit);
+	if (Option.isSome(failure) && isAuthFailure(failure.value as { _tag: string; cause?: unknown })) {
+		// Session expired: reconnect once and retry. Nothing was written, since
+		// SurrealDB rejected the request before running it.
+		dropClient();
+		exit = await attempt();
+		failure = failureOf(exit);
+	}
+
 	if (Exit.isSuccess(exit)) return exit.value;
-	const failure = Cause.findErrorOption(exit.cause);
 	if (Option.isSome(failure)) {
 		const known = messages[failure.value._tag];
 		if (known) error(known[0], known[1]);

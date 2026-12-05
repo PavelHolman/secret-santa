@@ -22,6 +22,7 @@ export const dbFromClient = (client: Surreal): DbShape => ({
 		})
 });
 
+// Applied once per isolate; DEFINE ... IF NOT EXISTS makes it idempotent.
 let schemaApplied = false;
 
 /**
