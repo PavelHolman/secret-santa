@@ -27,8 +27,8 @@ export const configFromEnv = (
 				: Effect.fail(new ConfigError({ message: `${name} is not set` }));
 		return {
 			surrealUrl: yield* required('SURREAL_URL'),
-			surrealNamespace: env.SURREAL_NAMESPACE ?? 'santa',
-			surrealDatabase: env.SURREAL_DATABASE ?? 'santa',
+			surrealNamespace: env.SURREAL_NAMESPACE ?? 'main',
+			surrealDatabase: env.SURREAL_DATABASE ?? 'main',
 			surrealToken: env.SURREAL_TOKEN || undefined,
 			surrealUser: env.SURREAL_USER || undefined,
 			surrealPass: env.SURREAL_PASS || undefined,
