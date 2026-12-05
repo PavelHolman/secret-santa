@@ -5,7 +5,7 @@ personal link and pulls a slot machine that lands on their giftee, and an evenin
 view reveals the circle pair by pair at the party.
 
 **Stack:** SvelteKit · Svelte 5 · Effect 4 · Bun · Vite · Tailwind + shadcn-style
-components · Temporal (polyfill) · oxlint · oxfmt · Cloudflare Pages · SurrealDB Earth.
+components · Temporal (polyfill) · oxlint · oxfmt · Cloudflare Workers · SurrealDB Earth.
 
 ## How it works
 
@@ -34,13 +34,13 @@ TypeScript: Svelte's TS 7 checker (`svelte-check --experimental-ts7`) currently 
 because `@sveltejs/ts-content-mapper` is published without its build. Until that's
 fixed, `.svelte` files are checked with TS 6 and plain TS modules with TS 7.
 
-## Deploy (Cloudflare Pages + SurrealDB Earth)
+## Deploy (Cloudflare Workers + SurrealDB Earth)
 
 1. Create a SurrealDB Earth database (free tier). Note its HTTPS endpoint and create
    a database user (or access token).
-2. In Cloudflare: Workers & Pages → Create → Pages → connect this repository.
-   Build command `bun run build`, output directory `.svelte-kit/cloudflare`.
-3. Add these as **secrets** (Settings → Variables and Secrets):
+2. In Cloudflare: Workers & Pages → Create → Import a repository (Worker).
+   Build command `bun run build`, deploy command `npx wrangler deploy` (Workers with static assets).
+3. Add these as **secrets** (the Worker's Settings → Variables and Secrets):
    `SURREAL_URL`, `SURREAL_NAMESPACE`, `SURREAL_DATABASE`, `SURREAL_USER` +
    `SURREAL_PASS` (or `SURREAL_TOKEN`), `SECRET_KEY` (`openssl rand -base64 32`),
    `ADMIN_PASSWORD`.
