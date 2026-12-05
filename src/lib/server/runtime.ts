@@ -46,7 +46,10 @@ export async function run<A, E extends { _tag: string }>(
 ): Promise<A> {
 	const { secrets, client } = await loadServices();
 	const exit = await Effect.runPromiseExit(
-		effect.pipe(Effect.provideService(Db, dbFromClient(client)), Effect.provideService(Secrets, secrets))
+		effect.pipe(
+			Effect.provideService(Db, dbFromClient(client)),
+			Effect.provideService(Secrets, secrets)
+		)
 	);
 	if (Exit.isSuccess(exit)) return exit.value;
 	const failure = Cause.findErrorOption(exit.cause);

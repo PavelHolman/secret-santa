@@ -50,8 +50,7 @@
 		min-height: 100dvh;
 		background:
 			radial-gradient(1200px 700px at 50% -10%, #6b1d2a 0%, transparent 60%),
-			radial-gradient(900px 600px at 100% 110%, #173b2d 0%, transparent 55%),
-			var(--color-wine-900);
+			radial-gradient(900px 600px at 100% 110%, #173b2d 0%, transparent 55%), var(--color-wine-900);
 		background-attachment: fixed;
 	}
 	:focus-visible {
